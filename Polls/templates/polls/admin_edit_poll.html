@@ -1,0 +1,63 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Edit Poll - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Edit Poll</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="question">Poll Question:</label>
+            <input type="text" id="question" name="question" value="{{ poll.question }}" 
+                   required maxlength="200">
+        </div>
+        
+        <div class="form-group">
+            <label>Answer Choices:</label>
+            <div id="choices-container">
+                {% for choice in poll.choices.all %}
+                    <div class="choice-input">
+                        <input type="hidden" name="choice_ids" value="{{ choice.id }}">
+                        <input type="text" name="choice_texts" value="{{ choice.text }}" required>
+                        <span style="margin-left: 0.5rem; color: #666;">({{ choice.votes }} votes)</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button" class="add-choice" onclick="addChoice()">+ Add Another Choice</button>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-success">Update Poll</button>
+            <a href="{% url 'admin_polls' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function addChoice() {
+    const container = document.getElementById('choices-container');
+    const choiceCount = container.children.length;
+    
+    const newChoice = document.createElement('div');
+    newChoice.className = 'choice-input';
+    newChoice.innerHTML = `
+        <input type="hidden" name="choice_ids" value="">
+        <input type="text" name="choice_texts" placeholder="New choice ${choiceCount + 1}">
+        <button type="button" class="remove-choice" onclick="removeChoice(this)">Remove</button>
+    `;
+    
+    container.appendChild(newChoice);
+}
+
+function removeChoice(button) {
+    const container = document.getElementById('choices-container');
+    if (container.children.length > 2) {
+        button.parentElement.remove();
+    }
+}
+</script>
+{% endblock %}
+

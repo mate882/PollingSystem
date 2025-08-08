@@ -1,0 +1,32 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Delete Poll - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Delete Poll</h2>
+    
+    <div class="alert alert-error">
+        <strong>Warning:</strong> This action cannot be undone. All votes and data will be permanently deleted.
+    </div>
+    
+    <div class="card">
+        <h3>{{ poll.question }}</h3>
+        <div class="poll-stats">
+            Total votes: {{ poll.get_total_votes }}<br>
+            Created: {{ poll.created_at|date:"M d, Y at g:i A" }}
+        </div>
+        
+        <h4>Choices:</h4>
+        {% for choice in poll.choices.all %}
+            <div>• {{ choice.text }} ({{ choice.votes }} votes)</div>
+        {% endfor %}
+    </div>
+    
+    <form method="post" style="margin-top: 1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete This Poll</button>
+        <a href="{% url 'admin_polls' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

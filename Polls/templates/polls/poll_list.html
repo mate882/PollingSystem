@@ -1,0 +1,26 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}All Polls - Public Polls{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Available Polls</h2>
+    {% if polls %}
+        {% for poll in polls %}
+            <div class="card">
+                <h3>{{ poll.question }}</h3>
+                <div class="poll-stats">
+                    Total votes: {{ poll.get_total_votes }}
+                    | Created: {{ poll.created_at|date:"M d, Y" }}
+                </div>
+                <div style="margin-top: 1rem;">
+                    <a href="{% url 'poll_detail' poll.id %}" class="btn btn-primary">Vote Now</a>
+                    <a href="{% url 'poll_results' poll.id %}" class="btn btn-secondary">View Results</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No polls available at the moment.</p>
+    {% endif %}
+</div>
+{% endblock %}

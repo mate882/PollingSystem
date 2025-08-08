@@ -1,0 +1,36 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Results: {{ poll.question }} - Public Polls{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Poll Results</h2>
+    <h3>{{ poll.question }}</h3>
+    
+    {% for choice in poll.choices.all %}
+        <div style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span><strong>{{ choice.text }}</strong></span>
+                <span>{{ choice.votes }} votes ({{ choice.get_vote_percentage }}%)</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ choice.get_vote_percentage }}%;">
+                    {% if choice.get_vote_percentage > 15 %}
+                        {{ choice.get_vote_percentage }}%
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    
+    <div class="poll-stats">
+        <strong>Total votes: {{ poll.get_total_votes }}</strong><br>
+        Poll created: {{ poll.created_at|date:"M d, Y at g:i A" }}
+    </div>
+    
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'poll_detail' poll.id %}" class="btn btn-primary">Vote on This Poll</a>
+        <a href="{% url 'poll_list' %}" class="btn btn-secondary">← Back to All Polls</a>
+    </div>
+</div>
+{% endblock %}

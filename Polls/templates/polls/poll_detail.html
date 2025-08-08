@@ -1,0 +1,58 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}{{ poll.question }} - Public Polls{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ poll.question }}</h2>
+    
+    {% if has_voted %}
+        <div class="alert alert-success">
+            You have already voted on this poll. 
+            <a href="{% url 'poll_results' poll.id %}">View results</a>
+        </div>
+        
+        <h3>Current Results:</h3>
+        {% for choice in poll.choices.all %}
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                    <span>{{ choice.text }}</span>
+                    <span>{{ choice.votes }} votes ({{ choice.get_vote_percentage }}%)</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ choice.get_vote_percentage }}%;">
+                        {% if choice.get_vote_percentage > 15 %}
+                            {{ choice.get_vote_percentage }}%
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        
+        <div class="poll-stats">
+            Total votes: {{ poll.get_total_votes }}
+        </div>
+    {% else %}
+        <form method="post" action="{% url 'vote' poll.id %}">
+            {% csrf_token %}
+            {% for choice in poll.choices.all %}
+                <div class="choice-item">
+                    <label>
+                        <input type="radio" name="choice" value="{{ choice.id }}" required>
+                        {{ choice.text }}
+                    </label>
+                </div>
+            {% endfor %}
+            
+            <div style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-success">Cast Your Vote</button>
+                <a href="{% url 'poll_results' poll.id %}" class="btn btn-secondary">View Results</a>
+            </div>
+        </form>
+    {% endif %}
+    
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'poll_list' %}" class="btn btn-primary">← Back to All Polls</a>
+    </div>
+</div>
+{% endblock %}
